@@ -53,12 +53,20 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("C:/Users/ASHMEET/hyperbar-release.jks")
-            storePassword "Ashmeetop10"
-            keyAlias "hyperbar"
-            keyPassword "Ashmeetop10"
+            // Release signing is optional in CI. Supply these values as GitHub Actions secrets.
+            def releaseKeystorePath = System.getenv("UPLOAD_KEYSTORE_PATH")
+            if (releaseKeystorePath) {
+                storeFile file(releaseKeystorePath)
+                storePassword System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("UPLOAD_KEY_ALIAS")
+                keyPassword System.getenv("UPLOAD_KEY_PASSWORD")
+            }
         }
     }
+
+    // Use the release key only when a keystore is explicitly configured.
+    // Otherwise CI builds use Android's standard debug signing key.
+    def releaseSigningConfig = System.getenv("UPLOAD_KEYSTORE_PATH") ? signingConfigs.release : signingConfigs.debug
 
     defaultConfig {
         applicationId "net.ashmeet.hyperlauncher"
@@ -89,7 +97,7 @@ android {
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            signingConfig signingConfigs.debug
             resValue 'string', 'application_package', 'net.ashmeet.hyperlauncher.debug'
             resValue 'string', 'storageProviderAuthorities', 'net.ashmeet.hyperlauncher.scoped.gamefolder.debug'
         }

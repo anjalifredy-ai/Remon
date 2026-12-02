@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
+import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ashmeet.hyperlauncher.R
+import net.kdt.pojavlaunch.bedrock.BedrockAppBridge
 import net.kdt.pojavlaunch.authenticator.AuthType
 import net.kdt.pojavlaunch.authenticator.accounts.Accounts
 import net.kdt.pojavlaunch.authenticator.accounts.MinecraftAccount
@@ -198,6 +201,8 @@ fun MainMenuRevamp(
     )
 
     var showTerminateConfirm by remember { mutableStateOf(false) }
+    var selectedEdition by rememberSaveable { mutableStateOf("Java") }
+    var editionMenuExpanded by remember { mutableStateOf(false) }
 
     if (showTerminateConfirm) {
         AlertDialog(
@@ -350,7 +355,42 @@ fun MainMenuRevamp(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        // Edition selector: Java is fully supported; Bedrock requires a separate native runtime.
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(
+                                onClick = { editionMenuExpanded = true },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Text(
+                                    text = if (selectedEdition == "Java") "Java Edition" else "Bedrock Edition",
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                                Icon(Icons.Default.ArrowDropDown, contentDescription = "Select edition")
+                            }
+                            DropdownMenu(
+                                expanded = editionMenuExpanded,
+                                onDismissRequest = { editionMenuExpanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Java Edition") },
+                                    onClick = {
+                                        selectedEdition = "Java"
+                                        editionMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Bedrock Edition") },
+                                    onClick = {
+                                        selectedEdition = "Bedrock"
+                                        editionMenuExpanded = false
+                                    }
+                                )
+                            }
+                        }
 
+                        if (selectedEdition == "Java") {
                         Column(
                             modifier = Modifier.weight(1f),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -535,6 +575,62 @@ fun MainMenuRevamp(
                                             .rotate(animatedTerminateRotation)
                                     )
                                 }
+                            }
+                        }
+                        } else {
+                            Column(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.SportsEsports,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(48.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    text = "Bedrock Edition",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                val installedBedrockVersion = remember {
+                                    BedrockAppBridge.installedVersion(context)
+                                }
+                                Text(
+                                    text = installedBedrockVersion?.let { "Official Minecraft installed • version $it" }
+                                        ?: "Official Minecraft for Android is not installed.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Button(
+                                    onClick = {
+                                        if (!BedrockAppBridge.launch(context)) {
+                                            Toast.makeText(
+                                                context,
+                                                "Install the official Minecraft app first.",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                                    shape = CircleShape
+                                ) {
+                                    Text(
+                                        text = if (installedBedrockVersion == null)
+                                            "Check Official Install" else "Launch Bedrock",
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "The game runs in its official native app. This launcher does not download or modify proprietary game packages.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
