@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Drawable
+import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.ashmeet.hyperlauncher.R
+import net.kdt.pojavlaunch.bedrock.BedrockAppBridge
 import net.kdt.pojavlaunch.authenticator.AuthType
 import net.kdt.pojavlaunch.authenticator.accounts.Accounts
 import net.kdt.pojavlaunch.authenticator.accounts.MinecraftAccount
@@ -594,16 +596,40 @@ fun MainMenuRevamp(
                                     fontWeight = FontWeight.Bold
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
+                                val installedBedrockVersion = remember {
+                                    BedrockAppBridge.installedVersion(context)
+                                }
                                 Text(
-                                    text = "Bedrock version management needs the official Android game package and its native runtime. This Java launcher cannot execute Bedrock game files as Java instances.",
+                                    text = installedBedrockVersion?.let { "Official Minecraft installed • version $it" }
+                                        ?: "Official Minecraft for Android is not installed.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
+                                Button(
+                                    onClick = {
+                                        if (!BedrockAppBridge.launch(context)) {
+                                            Toast.makeText(
+                                                context,
+                                                "Install the official Minecraft app first.",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                                    shape = CircleShape
+                                ) {
+                                    Text(
+                                        text = if (installedBedrockVersion == null)
+                                            "Check Official Install" else "Launch Bedrock",
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "Multi-version download and in-launcher runtime are not active yet.",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.error
+                                    text = "The game runs in its official native app. This launcher does not download or modify proprietary game packages.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
