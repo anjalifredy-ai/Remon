@@ -198,6 +198,8 @@ fun MainMenuRevamp(
     )
 
     var showTerminateConfirm by remember { mutableStateOf(false) }
+    var selectedEdition by rememberSaveable { mutableStateOf("Java") }
+    var editionMenuExpanded by remember { mutableStateOf(false) }
 
     if (showTerminateConfirm) {
         AlertDialog(
@@ -350,7 +352,42 @@ fun MainMenuRevamp(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        // Edition selector: Java is fully supported; Bedrock requires a separate native runtime.
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(
+                                onClick = { editionMenuExpanded = true },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Text(
+                                    text = if (selectedEdition == "Java") "Java Edition" else "Bedrock Edition",
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                                Icon(Icons.Default.ArrowDropDown, contentDescription = "Select edition")
+                            }
+                            DropdownMenu(
+                                expanded = editionMenuExpanded,
+                                onDismissRequest = { editionMenuExpanded = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Java Edition") },
+                                    onClick = {
+                                        selectedEdition = "Java"
+                                        editionMenuExpanded = false
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Bedrock Edition") },
+                                    onClick = {
+                                        selectedEdition = "Bedrock"
+                                        editionMenuExpanded = false
+                                    }
+                                )
+                            }
+                        }
 
+                        if (selectedEdition == "Java") {
                         Column(
                             modifier = Modifier.weight(1f),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -535,6 +572,38 @@ fun MainMenuRevamp(
                                             .rotate(animatedTerminateRotation)
                                     )
                                 }
+                            }
+                        }
+                        } else {
+                            Column(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.SportsEsports,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(48.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    text = "Bedrock Edition",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "Bedrock version management needs the official Android game package and its native runtime. This Java launcher cannot execute Bedrock game files as Java instances.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    text = "Multi-version download and in-launcher runtime are not active yet.",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     }
