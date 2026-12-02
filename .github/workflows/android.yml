@@ -45,12 +45,16 @@ jobs:
         run: |
           # Build the launcher
           gradle :hyperX_launcher:assembleFullDebug
-          mv app_pojavlauncher/build/outputs/apk/full/debug/app_pojavlauncher-full-debug.apk out/app-debug-full.apk
+          APK_PATH=$(find app_pojavlauncher/build/outputs/apk -type f -name 'hyperX_launcher-fullDebug-*.apk' -print -quit)
+          test -n "$APK_PATH" || { echo "Full Debug APK not found"; find app_pojavlauncher/build/outputs/apk -type f; exit 1; }
+          cp "$APK_PATH" out/app-debug-full.apk
 
       - name: Build Debug .apk (No runtime)
         run: |
           gradle :hyperX_launcher:assembleNoruntimeDebug
-          mv app_pojavlauncher/build/outputs/apk/noruntime/debug/app_pojavlauncher-noruntime-debug.apk out/app-debug-noruntime.apk
+          APK_PATH=$(find app_pojavlauncher/build/outputs/apk -type f -name 'hyperX_launcher-noruntimeDebug-*.apk' -print -quit)
+          test -n "$APK_PATH" || { echo "No-runtime Debug APK not found"; find app_pojavlauncher/build/outputs/apk -type f; exit 1; }
+          cp "$APK_PATH" out/app-debug-noruntime.apk
 
       - name: Gen md5sums
         run: |
